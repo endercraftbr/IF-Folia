@@ -4,9 +4,11 @@ import com.github.stefvanschie.inventoryframework.gui.type.*;
 import com.github.stefvanschie.inventoryframework.gui.type.util.Gui;
 import com.github.stefvanschie.inventoryframework.gui.type.util.NamedGui;
 import com.github.stefvanschie.inventoryframework.util.InventoryViewUtil;
+import com.github.stefvanschie.inventoryframework.lib.folialib.FoliaLib;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -37,6 +39,12 @@ public class GuiListener implements Listener {
     private final Plugin plugin;
 
     /**
+     * FoliaLib instance for Folia-compatible scheduler operations.
+     */
+    @NotNull
+    private final FoliaLib foliaLib;
+
+    /**
      * A collection of all {@link Gui} instances that have at least one viewer.
      */
     @NotNull
@@ -50,6 +58,7 @@ public class GuiListener implements Listener {
      */
     public GuiListener(@NotNull Plugin plugin) {
         this.plugin = plugin;
+        this.foliaLib = new FoliaLib(plugin);
     }
 
     /**
@@ -84,13 +93,23 @@ public class GuiListener implements Listener {
         gui.click(event);
 
         if (event.isCancelled()) {
-            Bukkit.getScheduler().runTask(this.plugin, () -> {
-                PlayerInventory playerInventory = event.getWhoClicked().getInventory();
+            HumanEntity whoClicked = event.getWhoClicked();
+            if (whoClicked instanceof Player) {
+                // Use FoliaLib for Folia-compatible scheduling
+                foliaLib.getScheduler().runAtEntity((Player) whoClicked, () -> {
+                    PlayerInventory playerInventory = whoClicked.getInventory();
 
-                /* due to a client issue off-hand items appear as ghost items, this updates the off-hand correctly
-                   client-side */
-                playerInventory.setItemInOffHand(playerInventory.getItemInOffHand());
-            });
+                    /* due to a client issue off-hand items appear as ghost items, this updates the off-hand correctly
+                       client-side */
+                    playerInventory.setItemInOffHand(playerInventory.getItemInOffHand());
+                });
+            } else {
+                // Fallback for non-player entities (shouldn't happen, but just in case)
+                foliaLib.getScheduler().runNextTick(() -> {
+                    PlayerInventory playerInventory = whoClicked.getInventory();
+                    playerInventory.setItemInOffHand(playerInventory.getItemInOffHand());
+                });
+            }
         }
     }
 
@@ -243,7 +262,13 @@ public class GuiListener implements Listener {
         }
 
         //Bukkit doesn't like it if you open an inventory while the previous one is being closed
-        Bukkit.getScheduler().runTask(this.plugin, () -> gui.navigateToParent(humanEntity));
+        // Use FoliaLib for Folia-compatible scheduling
+        if (humanEntity instanceof Player) {
+            foliaLib.getScheduler().runAtEntity((Player) humanEntity, () -> gui.navigateToParent(humanEntity));
+        } else {
+            // Fallback for non-player entities
+            foliaLib.getScheduler().runNextTick(() -> gui.navigateToParent(humanEntity));
+        }
     }
 
     /**
