@@ -4,7 +4,7 @@ import com.github.stefvanschie.inventoryframework.gui.type.*;
 import com.github.stefvanschie.inventoryframework.gui.type.util.Gui;
 import com.github.stefvanschie.inventoryframework.gui.type.util.NamedGui;
 import com.github.stefvanschie.inventoryframework.util.InventoryViewUtil;
-import com.github.stefvanschie.inventoryframework.lib.folialib.FoliaLib;
+import com.tcoded.folialib.FoliaLib;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.LivingEntity;
@@ -96,7 +96,7 @@ public class GuiListener implements Listener {
             HumanEntity whoClicked = event.getWhoClicked();
             if (whoClicked instanceof Player) {
                 // Use FoliaLib for Folia-compatible scheduling
-                foliaLib.getScheduler().runAtEntity((Player) whoClicked, () -> {
+                foliaLib.getScheduler().runAtEntity((Player) whoClicked, (task) -> {
                     PlayerInventory playerInventory = whoClicked.getInventory();
 
                     /* due to a client issue off-hand items appear as ghost items, this updates the off-hand correctly
@@ -105,7 +105,7 @@ public class GuiListener implements Listener {
                 });
             } else {
                 // Fallback for non-player entities (shouldn't happen, but just in case)
-                foliaLib.getScheduler().runNextTick(() -> {
+                foliaLib.getScheduler().runNextTick((task) -> {
                     PlayerInventory playerInventory = whoClicked.getInventory();
                     playerInventory.setItemInOffHand(playerInventory.getItemInOffHand());
                 });
@@ -264,10 +264,10 @@ public class GuiListener implements Listener {
         //Bukkit doesn't like it if you open an inventory while the previous one is being closed
         // Use FoliaLib for Folia-compatible scheduling
         if (humanEntity instanceof Player) {
-            foliaLib.getScheduler().runAtEntity((Player) humanEntity, () -> gui.navigateToParent(humanEntity));
+            foliaLib.getScheduler().runAtEntity((Player) humanEntity, (task) -> gui.navigateToParent(humanEntity));
         } else {
             // Fallback for non-player entities
-            foliaLib.getScheduler().runNextTick(() -> gui.navigateToParent(humanEntity));
+            foliaLib.getScheduler().runNextTick((task) -> gui.navigateToParent(humanEntity));
         }
     }
 
