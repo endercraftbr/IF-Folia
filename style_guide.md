@@ -2,7 +2,7 @@ This file is an addition to Google's Java Style Guide which you can view [here](
 All the text underneath are only the points in which the styling of this project differs from Google's Style Guide.
 
 2.3.1 ([original](https://google.github.io/styleguide/javaguide.html#s2.3.1-whitespace-characters)):  
-Tab characters *may* be used for indentation.
+Tab characters *may* be used for indentation. 
 
 3 ([original](https://google.github.io/styleguide/javaguide.html#s3-source-file-structure)):  
 This project uses The Unlicense license, therefor no license or copyright information at the top.
